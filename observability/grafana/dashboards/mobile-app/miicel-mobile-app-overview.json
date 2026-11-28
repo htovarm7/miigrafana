@@ -7,7 +7,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 5,
+  "version": 6,
   "refresh": "10s",
   "time": {
     "from": "now-1h",
@@ -701,7 +701,7 @@
     {
       "id": 12,
       "title": "Crashes",
-      "description": "Crashes, render errors, unhandled rejections and abnormal exits (possible native crash).",
+      "description": "Crashes, render errors, unhandled rejections and abnormal exits (possible native crash). Development reloads (IsDev=true) are hidden.",
       "type": "logs",
       "datasource": {
         "type": "loki",
@@ -727,7 +727,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{app=\"miicel-mobile\"} | json | env=~\"$env\" | platform=~\"$platform\" | Event=~\"app.crash|app.render_error|app.unhandled_rejection|app.abnormal_exit\" | Reason=~\".*$search.*\" | line_format `{{.level}} | {{.Event}} | socio {{.UserId | default \"-\"}} emp {{.Company | default \"-\"}} | {{.platform}} {{.AppVersion}} | pantalla: {{.Screen | default \"-\"}}{{ \"\\n\" }}  motivo: {{.Reason}}{{if .ErrorName}} ({{.ErrorName}}){{end}}{{if .Endpoint}}{{ \"\\n\" }}  api: {{.Endpoint}} {{.Status}} {{.DurationMs}}ms{{end}}{{if .Stack}}{{ \"\\n\" }}  stack: {{.Stack}}{{end}}{{if .Breadcrumbs}}{{ \"\\n\" }}  pasos previos: {{.Breadcrumbs}}{{end}}`",
+          "expr": "{app=\"miicel-mobile\"} | json | env=~\"$env\" | platform=~\"$platform\" | Event=~\"app.crash|app.render_error|app.unhandled_rejection|app.abnormal_exit\" | IsDev!=\"true\" | Reason=~\".*$search.*\" | line_format `{{.level}} | {{.Event}} | socio {{.UserId | default \"-\"}} emp {{.Company | default \"-\"}} | {{.platform}} {{.AppVersion}} | pantalla: {{.Screen | default \"-\"}}{{ \"\\n\" }}  motivo: {{.Reason}}{{if .ErrorName}} ({{.ErrorName}}){{end}}{{if .Endpoint}}{{ \"\\n\" }}  api: {{.Endpoint}} {{.Status}} {{.DurationMs}}ms{{end}}{{if .Stack}}{{ \"\\n\" }}  stack: {{.Stack}}{{end}}{{if .Breadcrumbs}}{{ \"\\n\" }}  pasos previos: {{.Breadcrumbs}}{{end}}`",
           "refId": "A"
         }
       ]

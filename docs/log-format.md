@@ -53,7 +53,7 @@ Never logged: passwords, tokens, request/response bodies, CURP, query strings, i
 | `ui.image_error` | warning | Campaign image failed to load |
 | `ui.tap` | info | Button pressed (`Control` = `File.action`, never the button text) |
 | `webview.page_error` | warning | Error inside the signature page (`Kind`: js_error, rejection, console_error, http, network); max 20 per visit |
-| `app.abnormal_exit` | warning | The previous session died while in use: native crash, out of memory or forced stop. Sent on the next launch with its last steps (`IsDev` = true in development, where reloads count too) |
+| `app.abnormal_exit` | warning | The previous session died while in use: native crash, out of memory or forced stop. Sent on the next launch with its last steps (`IsDev` = true in development, where reloads count too; the Crashes panel hides those) |
 
 Native crashes (Java/Objective-C/out of memory) have no stack: they only show up as `app.abnormal_exit`. A native crash reporter is needed for the cause.
 
