@@ -24,7 +24,7 @@ One JSON line per event, sent to Loki with labels `app="miicel-mobile"` and `lev
 | `ErrorName`, `Stack`, `IsFatal`, `ComponentStack` | Crash details |
 | `Recovered` | `true` when a crash was saved and sent on the next launch |
 
-Never logged: passwords, tokens, request/response bodies, CURP, query strings, ids in paths. In alerts and caught errors, emails, CURP and long numbers are masked and server error messages are not copied (names typed into an alert are not detected).
+Never logged: passwords, tokens, request/response bodies, CURP, query strings, ids in paths. In alerts and caught errors, emails, CURP and long numbers are masked and server error messages are not copied The signed-in member's name is masked too; other people's names are not detected.
 
 ## Events
 
@@ -51,8 +51,11 @@ Never logged: passwords, tokens, request/response bodies, CURP, query strings, i
 | `webview.error` | error | The signature web view failed to load |
 | `permission.denied` | warning | Camera permission denied |
 | `ui.image_error` | warning | Campaign image failed to load |
+| `ui.tap` | info | Button pressed (`Control` = `File.action`, never the button text) |
+| `webview.page_error` | warning | Error inside the signature page (`Kind`: js_error, rejection, console_error, http, network); max 20 per visit |
+| `app.abnormal_exit` | warning | The previous session died while in use: native crash, out of memory or forced stop. Sent on the next launch with its last steps (`IsDev` = true in development, where reloads count too) |
 
-Native crashes (Java/Objective-C/out of memory) are not captured; only JS errors are.
+Native crashes (Java/Objective-C/out of memory) have no stack: they only show up as `app.abnormal_exit`. A native crash reporter is needed for the cause.
 
 ## Queries
 
