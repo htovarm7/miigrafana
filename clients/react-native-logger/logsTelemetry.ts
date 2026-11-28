@@ -213,6 +213,8 @@ type GlobalErrorHandler = (error: Error, isFatal?: boolean) => void;
 export function installGlobalCrashHandler(
   getFields: () => LogFields,
   onCrash?: (error: Error, isFatal: boolean) => LogFields,
+  /** Optional: rewrite the crash message and stack before sending (e.g. mask personal data). */
+  clean?: (error: Error) => { reason: string; stack: string },
 ): void {
   const g = globalThis as unknown as {
     ErrorUtils?: {
@@ -234,6 +236,9 @@ export function installGlobalCrashHandler(
     const fatal = Boolean(isFatal);
     const base = getFields();
     const more = onCrash ? onCrash(error, fatal) : {};
+    const safe = clean
+      ? clean(error)
+      : { reason: error?.message ?? String(error), stack: error?.stack ?? "" };
     const fields: LogFields = {
       ...base,
       ...more,
@@ -244,12 +249,11 @@ export function installGlobalCrashHandler(
         ...(more.extra ?? {}),
         IsFatal: fatal,
         ErrorName: error?.name ?? "Error",
-        Stack: clip(error?.stack ?? "", MAX_STACK),
+        Stack: clip(safe.stack, MAX_STACK),
       },
     };
-    const reason = error?.message ?? String(error);
     // Hand over to the previous handler once the line is saved/sent, never later than 1.5 s.
-    const done = fatal ? logFatal(reason, fields) : logError(reason, fields).then(() => undefined);
+    const done = fatal ? logFatal(safe.reason, fields) : logError(safe.reason, fields).then(() => undefined);
     Promise.race([done, new Promise((resolve) => setTimeout(resolve, 1500))]).finally(() =>
       previousHandler(error, isFatal),
     );
