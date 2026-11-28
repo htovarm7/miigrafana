@@ -24,7 +24,7 @@ One JSON line per event, sent to Loki with labels `app="miicel-mobile"` and `lev
 | `ErrorName`, `Stack`, `IsFatal`, `ComponentStack` | Crash details |
 | `Recovered` | `true` when a crash was saved and sent on the next launch |
 
-Never logged: passwords, tokens, request/response bodies, CURP, query strings, ids in paths.
+Never logged: passwords, tokens, request/response bodies, CURP, query strings, ids in paths. In alerts and caught errors, emails, CURP and long numbers are masked and server error messages are not copied (names typed into an alert are not detected).
 
 ## Events
 
@@ -45,6 +45,12 @@ Never logged: passwords, tokens, request/response bodies, CURP, query strings, i
 | `app.render_error` | error | A screen failed to render (error boundary) |
 | `app.unhandled_rejection` | error | Promise rejected with no catch |
 | `ui.unexpected_error` | error | Unexpected error shown to the user |
+| `app.handled_error` | warning | A `catch` handled a non-API error (`Stage` = `File.function`) |
+| `app.handled_api_error` | info | Where an API failure was handled (the failure itself is an `api.*` line) |
+| `ui.alert` | info | Any alert shown to the user (masked text) |
+| `webview.error` | error | The signature web view failed to load |
+| `permission.denied` | warning | Camera permission denied |
+| `ui.image_error` | warning | Campaign image failed to load |
 
 Native crashes (Java/Objective-C/out of memory) are not captured; only JS errors are.
 
